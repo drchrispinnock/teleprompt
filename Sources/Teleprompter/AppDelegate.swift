@@ -16,9 +16,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var playMenuItem: NSMenuItem!
     private var showMenuItem: NSMenuItem!
+    private var opacityMenu: NSMenu!
+    private var widthMenu: NSMenu!
 
     private static let frameAutosaveName = "PrompterPanelFrame"
     private static let defaultSize = NSSize(width: 560, height: 160)
+    private static let widthPresets: [(name: String, width: CGFloat)] = [
+        ("Standard", defaultSize.width), ("Wide", 760), ("Wider", 960), ("Extra Wide", 1200),
+    ]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildPanel()
@@ -81,6 +86,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.setFrame(NSRect(origin: origin, size: size), display: true)
     }
 
+    /// Resizes about the panel's centre, keeping its top edge in place. The frame autosave persists the result.
+    private func setPanelWidth(_ width: CGFloat) {
+        var frame = panel.frame
+        let midX = frame.midX
+        frame.size.width = width
+        if let visible = (panel.screen ?? cameraScreen)?.visibleFrame {
+            frame.size.width = min(width, visible.width)
+            frame.origin.x = min(max(midX - frame.width / 2, visible.minX), visible.maxX - frame.width)
+        } else {
+            frame.origin.x = midX - frame.width / 2
+        }
+        panel.setFrame(frame, display: true)
+    }
+
     private func togglePanel() {
         if panel.isVisible {
             model.pause()
@@ -136,7 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Move Under Camera", #selector(menuRecenter)))
 
         let opacityItem = NSMenuItem(title: "Background", action: nil, keyEquivalent: "")
-        let opacityMenu = NSMenu()
+        opacityMenu = NSMenu()
         for value in [0.5, 0.65, 0.8, 0.9, 1.0] {
             let entry = item("\(Int(value * 100))%", #selector(menuSetOpacity(_:)))
             entry.representedObject = value
@@ -144,6 +163,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         opacityItem.submenu = opacityMenu
         menu.addItem(opacityItem)
+
+        let widthItem = NSMenuItem(title: "Width", action: nil, keyEquivalent: "")
+        widthMenu = NSMenu()
+        for preset in Self.widthPresets {
+            let entry = item("\(preset.name) (\(Int(preset.width)))", #selector(menuSetWidth(_:)))
+            entry.representedObject = preset.width
+            widthMenu.addItem(entry)
+        }
+        widthItem.submenu = widthMenu
+        menu.addItem(widthItem)
 
         menu.addItem(.separator())
         menu.addItem(item("Quit Teleprompter", #selector(menuQuit)))
@@ -160,11 +189,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         playMenuItem.title = (model.isPlaying ? "Pause" : "Play") + "    ⌃⌥Space"
         showMenuItem.title = (panel.isVisible ? "Hide Prompter" : "Show Prompter") + "    ⌃⌥H"
-        if let opacityMenu = menu.items.first(where: { $0.submenu != nil })?.submenu {
-            for entry in opacityMenu.items {
-                let value = entry.representedObject as? Double ?? -1
-                entry.state = abs(value - model.backgroundOpacity) < 0.01 ? .on : .off
-            }
+        for entry in opacityMenu.items {
+            let value = entry.representedObject as? Double ?? -1
+            entry.state = abs(value - model.backgroundOpacity) < 0.01 ? .on : .off
+        }
+        for entry in widthMenu.items {
+            let value = entry.representedObject as? CGFloat ?? -1
+            entry.state = abs(value - panel.frame.width) < 0.5 ? .on : .off
         }
     }
 
@@ -177,6 +208,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func menuQuit() { NSApp.terminate(nil) }
     @objc private func menuSetOpacity(_ sender: NSMenuItem) {
         if let value = sender.representedObject as? Double { model.backgroundOpacity = value }
+    }
+    @objc private func menuSetWidth(_ sender: NSMenuItem) {
+        if let width = sender.representedObject as? CGFloat { setPanelWidth(width) }
     }
     @objc private func menuRecenter() {
         centerUnderCamera()
