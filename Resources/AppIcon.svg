@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f45"/><stop offset="1" stop-color="#11131f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf6e3"/><stop offset="1" stop-color="#e7dcc0"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7dcc0" stop-opacity="0"/><stop offset="1" stop-color="#e7dcc0"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="50" fill="url(#bg)"/>
+  <!-- camera -->
+  <circle cx="128" cy="44" r="9" fill="#05060b" stroke="#4a5070" stroke-width="3"/>
+  <circle cx="125" cy="41" r="2.5" fill="#6d7bd6"/>
+  <!-- prompter panel -->
+  <rect x="52" y="66" width="152" height="132" rx="18" fill="url(#glass)"/>
+  <g stroke-linecap="round" stroke-width="10">
+    <line x1="72" y1="92"  x2="184" y2="92"  stroke="#c9b98f"/>
+    <line x1="72" y1="116" x2="164" y2="116" stroke="#c9b98f"/>
+    <line x1="72" y1="140" x2="184" y2="140" stroke="#2b2f45"/>
+    <line x1="72" y1="164" x2="146" y2="164" stroke="#c9b98f"/>
+  </g>
+  <rect x="52" y="160" width="152" height="38" rx="18" fill="url(#fade)"/>
+  <!-- reading marker -->
+  <path d="M56 130 l10 10 -10 10z" fill="#e2564a"/>
+  <!-- scroll arrow -->
+  <path d="M128 208 l-12 -10 h24z" fill="#6d7bd6"/>
+</svg>

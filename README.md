@@ -1,3 +1,5 @@
+<p align="center"><img src="Resources/AppIcon.png" width="160" alt="Teleprompter app icon: a script panel under a camera lens"></p>
+
 # Teleprompter
 
 A small macOS menu-bar teleprompter that floats at the top-centre of the built-in display, directly under the camera, so you keep eye contact on video calls while reading.
@@ -10,6 +12,8 @@ swift run                  # run from source
 ```
 
 Requires macOS 14+ and Xcode / Swift 6 toolchain.
+
+The app icon is drawn in `Resources/AppIcon.svg`. After changing it, run `swift scripts/make-icon.swift` to regenerate `Resources/AppIcon.png` and `Resources/AppIcon.icns`.
 
 ## Controls
 
