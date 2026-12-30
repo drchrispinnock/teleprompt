@@ -17,6 +17,15 @@ swift run                   # build and launch (menu-bar app; quit via its menu 
 
 There are no tests or linter configured yet.
 
+## Releases
+
+`scripts/release.sh` publishes to GitHub Releases, where installed copies look for updates. Test it with `--dry-run`; without that flag it publishes immediately, with no prompt.
+
+Things installed copies depend on, so don't change them casually:
+- The bundle ID `com.chrispinnock.teleprompter`: settings are stored under it.
+- `SPARKLE_PUBLIC_KEY` and the feed URL in `release.sh`: both are baked into each release.
+- The build number is the git commit count and must keep rising, so don't squash or rewrite `main`'s history.
+
 ## Architecture
 
 - `main.swift` — boots `NSApplication` with `.accessory` activation policy (no Dock icon, so the app never steals focus from the video-call app).
