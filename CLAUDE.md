@@ -12,6 +12,7 @@ A macOS (14+) menu-bar teleprompter written in Swift (AppKit + SwiftUI) as a Swi
 swift build                 # debug build
 swift run                   # build and launch (menu-bar app; quit via its menu or `pkill Teleprompter`)
 ./scripts/make-app.sh       # release build wrapped as build/Teleprompter.app (LSUIElement) plus a zip; env vars in README
+./scripts/release.sh --dry-run 1.1   # full release build without publishing; drop --dry-run to publish publicly
 ```
 
 There are no tests or linter configured yet.

@@ -23,16 +23,20 @@ The script makes a universal (Apple Silicon + Intel) app and `build/Teleprompter
 
 An ad-hoc signed app is fine on the Mac that built it. On other Macs, Gatekeeper blocks a downloaded copy unless it is signed with a Developer ID and notarized, so set both `SIGN_IDENTITY` and `NOTARY_PROFILE` for those.
 
+### Releasing
+
+```sh
+./scripts/release.sh --dry-run 1.1        # everything except publishing
+./scripts/release.sh 1.1 notes.md         # publish v1.1 (notes file optional)
+```
+
+Commit and push first. The script builds, signs, notarizes, writes a signed `appcast.xml` and publishes both files as a GitHub release. It sets the feed URL and public key itself, and stops before building if something is wrong, such as uncommitted changes, an existing version or a missing key.
+
+A Mac used for releases needs the Developer ID certificate, a notarytool profile named `teleprompter`, the Sparkle private key (`generate_keys --account teleprompter -f <backup file>`, in `.build/artifacts/sparkle/Sparkle/bin`) and a logged-in `gh`.
+
 ### Auto-updates
 
-[Sparkle](https://sparkle-project.org) is bundled but off by default: without a feed URL and key there is no update menu item and no network access. To turn it on:
-
-1. Run `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account teleprompter` once. It keeps the private key in your Keychain and prints the public key. Back the private key up.
-2. Build with `SPARKLE_FEED_URL` (the https address of your `appcast.xml`) and `SPARKLE_PUBLIC_KEY` set.
-3. Put the release zip in an empty folder and run `.build/artifacts/sparkle/Sparkle/bin/generate_appcast --account teleprompter --download-url-prefix https://github.com/drchrispinnock/teleprompt/releases/download/v<version>/ <folder>`.
-4. Attach the zip and `appcast.xml` to a GitHub release tagged `v<version>`. Every release needs an `appcast.xml`, because the feed address points to the latest one.
-
-Commit before building a release: the default build number is the commit count, and Sparkle only offers higher ones.
+The app updates itself with [Sparkle](https://sparkle-project.org), reading `appcast.xml` from the latest GitHub release. So every release needs an `appcast.xml`, and its build number (the commit count) must be higher than the last. Builds made with `make-app.sh` alone have updates off: no update menu item and no network access.
 
 Requires macOS 14+ and Xcode / Swift 6 toolchain.
 
