@@ -11,7 +11,7 @@ A macOS (14+) menu-bar teleprompter written in Swift (AppKit + SwiftUI) as a Swi
 ```sh
 swift build                 # debug build
 swift run                   # build and launch (menu-bar app; quit via its menu or `pkill Teleprompter`)
-./scripts/make-app.sh       # release build wrapped as build/Teleprompter.app (LSUIElement, ad-hoc signed)
+./scripts/make-app.sh       # release build wrapped as build/Teleprompter.app (LSUIElement) plus a zip; env vars in README
 ```
 
 There are no tests or linter configured yet.
@@ -24,6 +24,7 @@ There are no tests or linter configured yet.
 - `AppDelegate` — owns everything AppKit: the `PrompterPanel` (an `NSPanel` subclass that overrides `canBecomeKey` so a borderless window can take keyboard input), positioning under the camera, the status-bar menu, the editor window, and both input paths:
   - **Global hotkeys** (⌃⌥ + Space/↑/↓/R/H) via `HotKeys.swift`, which wraps Carbon `RegisterEventHotKey`. This is deliberate: it needs no Accessibility permission, unlike `NSEvent` global monitors.
   - **Local monitors** for key and scroll-wheel events, which handle shortcuts only when the event's window is the panel.
+- `Updater` — wraps Sparkle; its initialiser returns nil (no menu item, no network) unless Info.plist has `SUFeedURL` and `SUPublicEDKey`, which `make-app.sh` writes from env vars. The script embeds `Sparkle.framework` and signs nested code inside-out. Hardened runtime is only enabled with a real signing identity, because library validation rejects an ad-hoc signed framework.
 - `EditorView` — a SwiftUI `TextEditor` bound directly to `model.text`, plus file import through `NSAttributedString`, which auto-detects txt/rtf/docx.
 
 Key panel behaviours to preserve when changing `buildPanel()`: `.nonactivatingPanel` (clicks don't activate the app), `.canJoinAllSpaces` + `.fullScreenAuxiliary` (visible over full-screen calls), and `sharingType = .none`, which hides the panel from screen capture. One consequence is that `screencapture` can't show the panel, so check its placement with `CGWindowListCopyWindowInfo` instead. The camera screen is found with `CGDisplayIsBuiltin`, and the top edge is `min(visibleFrame.maxY, frame.maxY - safeAreaInsets.top)`.

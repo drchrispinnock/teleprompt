@@ -11,6 +11,7 @@ final class PrompterPanel: NSPanel {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = PrompterModel()
+    private let updater = Updater()
     private var panel: PrompterPanel!
     private var editorWindow: NSWindow?
     private var statusItem: NSStatusItem!
@@ -175,6 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(widthItem)
 
         menu.addItem(.separator())
+        if let updater { menu.addItem(updater.makeMenuItem()) }
         menu.addItem(item("Quit Teleprompter", #selector(menuQuit)))
         statusItem.menu = menu
     }
